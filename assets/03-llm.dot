@@ -1,0 +1,45 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 3. UML — обработка запроса к модели";
+start [shape=circle, label="", width=0.16, height=0.16, style=filled, fillcolor="#20364A"];
+end [shape=doublecircle, label="", width=0.19, height=0.19, style=filled, fillcolor="#20364A"];
+a [label="MAXAdapter: принять событие\nи проверить источник"];
+b [label="Событие новое?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+c [label="ApplicationService: проверить\nвладельца диалога"];
+d [label="Доступ разрешён?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+e [label="Проверить выбранный профиль,\nтип вложения и лимит 10 МиБ"];
+f [label="Запрос допустим?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+g [label="Атомарно сохранить запрос\nи задание; закрепить профиль"];
+h [label="LLMGateway: вызвать модель\nтолько с контекстом диалога"];
+i [label="Получен ответ?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+j [label="Сохранить ответ и отправить\nв MAX; предложить экспорт"];
+k [label="Нужен файл?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+l [label="DocumentRenderer: TXT / DOCX\nсохранить и отправить файл"];
+errmerge [label="", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+err [label="Показать причину отказа\nбез вызова модели"];
+fail [label="Сохранить ошибку / unknown;\nпредложить явный повтор"];
+start -> a [label=""];
+a -> b [label=""];
+b -> end [label="[нет: повтор события]"];
+b -> c [label="[да]"];
+c -> d [label=""];
+d -> errmerge [label="[нет]"];
+d -> e [label="[да]"];
+e -> f [label=""];
+f -> errmerge [label="[нет]"];
+f -> g [label="[да]"];
+g -> h [label=""];
+h -> i [label=""];
+i -> fail [label="[нет / тайм-аут]"];
+i -> j [label="[да]"];
+j -> k [label=""];
+k -> l [label="[да]"];
+k -> end [label="[нет]"];
+l -> end [label=""];
+errmerge -> err [label=""];
+err -> end [label=""];
+fail -> end [label=""];
+
+}

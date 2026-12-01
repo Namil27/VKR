@@ -1,0 +1,43 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 1. UML — компоненты и зависимости";
+
+rankdir=TB;
+node [shape=box, style=filled]; edge [style=dashed, arrowhead=open];
+max [label="«external system»\nMAX Bot API", fillcolor="#E9E9ED"];
+tg [label="«external system»\nTelegram / TDLib", fillcolor="#E9E9ED"];
+llm [label="«external system»\nDeepSeek / GigaChat", fillcolor="#E9E9ED"];
+subgraph cluster_app {
+ label="Сервер приложения: модули + фоновые обработчики"; color="#91A9C0";
+ ingress [label="«component» MAXAdapter\nПроверка событий и адресата\nFR-01, FR-10"];
+ core [label="«component» ApplicationService\nДиалоги, владелец, согласие\nFR-02–04, NFR-01"];
+ model [label="«component» LLMGateway\nПрофиль модели, тайм-аут\nFR-03, FR-05, FR-11"];
+ render [label="«component» DocumentRenderer\nTXT / DOCX из ответа\nFR-06"];
+ tgadapter [label="«component» TelegramConnector\nИзолированная сессия TDLib\nFR-07–09"];
+ auth [label="«component» ConnectionUI\nОдноразовая HTTPS-ссылка\nFR-07, NFR-01"];
+ delivery [label="«component» DeliveryWorker\nLease, повторы, unknown\nFR-10–12, NFR-03"];
+ obs [label="«component» AuditService\nМетрики без текста сообщений\nNFR-05"];
+}
+db [label="«database» PostgreSQL\nДиалоги, inbox/outbox, статусы\nУникальные ключи, транзакции", fillcolor="#E7F4EE"];
+files [label="«storage» Временные файлы\nВладелец и срок удаления", fillcolor="#E7F4EE"];
+secrets [label="«service» SecretStore\nКлючи API и сессий вне БД", fillcolor="#E7F4EE"];
+ingress -> max [label="получение / отправка"];
+core -> ingress [label="ответ"];
+ingress -> core [label="команда"];
+core -> model [label="явный запрос пользователя"];
+model -> llm [label="HTTPS / профиль"];
+core -> render [label="экспорт"];
+core -> auth [label="подключение"];
+auth -> tgadapter [label="авторизация"];
+tgadapter -> tg [label="обновления"];
+tgadapter -> db [label="событие + outbox атомарно"];
+delivery -> db [label="lease / результат"];
+delivery -> ingress [label="доставка в MAX"];
+core -> db [label="проверка owner_id"];
+render -> files; model -> files;
+tgadapter -> secrets; model -> secrets;
+core -> obs; delivery -> obs;
+
+}

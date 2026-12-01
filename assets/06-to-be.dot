@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 6. UML — TO-BE: работа через MAX";
+start [shape=circle, label="", width=0.16, height=0.16, style=filled, fillcolor="#20364A"];
+end [shape=doublecircle, label="", width=0.19, height=0.19, style=filled, fillcolor="#20364A"];
+a [label="Система: доставить новое сообщение\nиз выбранного Telegram-источника"];
+b [label="Пользователь: прочитать его в MAX"];
+c [label="Пользователь: явно выбрать контекст,\nдиалог и модель; отправить запрос"];
+d [label="Система: проверить владельца,\nпрофиль и вложение"];
+e [label="Система: вызвать LLM\nи сохранить ответ в диалоге"];
+f [label="Пользователь: прочитать ответ\nи выбрать «Скачать TXT / DOCX»"];
+g [label="Система: сформировать\nи отправить файл в MAX"];
+h [label="Пользователь: открыть файл\nи проверить содержание"];
+start -> a [label=""];
+a -> b [label=""];
+b -> c [label=""];
+c -> d [label=""];
+d -> e [label=""];
+e -> f [label=""];
+f -> g [label=""];
+g -> h [label=""];
+h -> end [label=""];
+
+}
