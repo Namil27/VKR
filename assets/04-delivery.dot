@@ -1,0 +1,48 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 4. UML — доставка Telegram → MAX";
+start [shape=circle, label="", width=0.16, height=0.16, style=filled, fillcolor="#20364A"];
+end [shape=doublecircle, label="", width=0.19, height=0.19, style=filled, fillcolor="#20364A"];
+a [label="TelegramConnector: получить событие"];
+b [label="Подписка включена и\nсодержимое разрешено?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+c [label="Транзакция: SourceEvent + DeliveryJob\nON CONFLICT — без второго задания"];
+dmerge [label="", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+deadmerge [label="", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+d [label="DeliveryWorker: захватить lease;\nповторно проверить подписку"];
+e [label="Подключение активно?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+f [label="Отправить текст / фото / документ\nв MAX с указанием источника"];
+g [label="Результат отправки?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+ok [label="sent: сохранить max_message_id"];
+retry [label="retry_wait: увеличить attempts;\nзадать next_at с backoff"];
+limit [label="Лимит попыток\nили 24 часа исчерпаны?", shape=diamond, style=filled, fillcolor="#FFF5DD"];
+dead [label="failed: причина и уведомление"];
+unknown [label="unknown: не повторять автоматически;\nуведомить о неопределённом исходе"];
+cancel [label="cancelled: запретить отправку"];
+skip [label="Пропустить; для неподдерживаемого\nтипа — служебное уведомление"];
+start -> a [label=""];
+a -> b [label=""];
+b -> skip [label="[нет]"];
+skip -> end [label=""];
+b -> c [label="[да]"];
+c -> dmerge [label="[новое / ранее сохранённое задание]"];
+dmerge -> d [label=""];
+d -> e [label=""];
+e -> cancel [label="[нет]"];
+cancel -> end [label=""];
+e -> f [label="[да]"];
+f -> g [label=""];
+g -> ok [label="[подтверждён успех]"];
+ok -> end [label=""];
+g -> unknown [label="[исход неизвестен]"];
+unknown -> end [label=""];
+g -> deadmerge [label="[постоянная ошибка]"];
+g -> limit [label="[временный отказ без приёма]"];
+limit -> deadmerge [label="[да]"];
+limit -> retry [label="[нет]"];
+retry -> dmerge [label="[наступил next_at]"];
+deadmerge -> dead [label=""];
+dead -> end [label=""];
+
+}

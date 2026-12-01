@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 5. UML — AS-IS: раздельные приложения";
+start [shape=circle, label="", width=0.16, height=0.16, style=filled, fillcolor="#20364A"];
+end [shape=doublecircle, label="", width=0.19, height=0.19, style=filled, fillcolor="#20364A"];
+a [label="Пользователь: открыть Telegram\nи найти учебное сообщение"];
+b [label="Сохранить текст / фотографию"];
+c [label="Переключиться в приложение LLM"];
+d [label="Выбрать модель и вручную\nперенести нужный контекст"];
+e [label="Задать вопрос и получить ответ"];
+f [label="Переключиться в редактор документов"];
+g [label="Вставить ответ, оформить\nи сохранить TXT / DOCX"];
+h [label="Открыть файл и проверить содержание"];
+start -> a [label=""];
+a -> b [label=""];
+b -> c [label=""];
+c -> d [label=""];
+d -> e [label=""];
+e -> f [label=""];
+f -> g [label=""];
+g -> h [label=""];
+h -> end [label=""];
+
+}

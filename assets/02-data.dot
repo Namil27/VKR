@@ -1,0 +1,33 @@
+digraph G {
+graph [fontname="Liberation Sans", fontsize=20, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.48", labelloc=t];
+node [fontname="Liberation Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#426381", margin="0.18,0.12"];
+edge [fontname="Liberation Sans", fontsize=11, color="#526578", arrowsize=0.75];
+label="Рисунок 2. ER — сущности и кардинальности";
+
+rankdir=LR; node [shape=record, style=filled, fillcolor="#EFF6FF", fontsize=12]; edge [dir=none];
+u [label="User|PK user_id\lUQ max_user_id\lmax_chat_id\lcreated_at\l"];
+d [label="Dialogue|PK dialogue_id\lFK user_id\lFK profile_id\ltitle, deleted_at\l"];
+m [label="Message|PK message_id\lFK dialogue_id\lrole, content\lFK request_id (nullable)\lcreated_at\l"];
+p [label="ProviderProfile|PK profile_id\lprovider, model_id\lapi_revision, adapter_commit\lcapabilities, config_hash\l"];
+r [label="LLMRequest|PK request_id\lFK dialogue_id\lFK profile_id\lUQ source_event_key\lstatus, error_code\lprofile_snapshot\l"];
+a [label="Artifact|PK artifact_id\lFK message_id\lobject_key, mime, size\lexpires_at\l"];
+c [label="TelegramConnection|PK connection_id\lFK user_id (UQ)\lsecret_ref, session_epoch\lconsent_at, status\l"];
+s [label="Subscription|PK subscription_id\lFK connection_id\ltelegram_chat_id\lenabled, enabled_at\l"];
+e [label="SourceEvent|PK event_id\lFK connection_id\ltelegram_chat_id\ltelegram_message_id\lkind, received_at\l"];
+j [label="DeliveryJob|PK job_id\lFK event_id\lFK subscription_id\ldestination_chat_id\lstatus, attempts, next_at\llease_until, max_message_id\l"];
+l [label="AuditEvent|PK audit_id\lFK user_id (nullable)\lentity_type, entity_id\laction, status, timestamp\l"];
+u -> d [taillabel="1", headlabel="0..*"];
+d -> m [taillabel="1", headlabel="0..*"];
+p -> d [taillabel="1", headlabel="0..*"];
+p -> r [taillabel="1", headlabel="0..*"];
+d -> r [taillabel="1", headlabel="0..*"];
+m -> a [taillabel="1", headlabel="0..*"];
+r -> m [taillabel="0..1", headlabel="0..*"];
+u -> c [taillabel="1", headlabel="0..1"];
+c -> s [taillabel="1", headlabel="0..*"];
+c -> e [taillabel="1", headlabel="0..*"];
+e -> j [taillabel="1", headlabel="0..*"];
+s -> j [taillabel="1", headlabel="0..*"];
+u -> l [taillabel="0..1", headlabel="0..*"];
+
+}
